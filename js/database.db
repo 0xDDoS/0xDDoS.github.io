@@ -1,0 +1,32 @@
+window.DATABASE = {
+  "presets": [
+    {
+      "name": "default",
+      "website": "",
+      "username": "",
+      "password": "",
+      "length": "16",
+      "counter": "1",
+      "lowercase": "true",
+      "uppercase": "true",
+      "symbols": "true",
+      "numbers": "true",
+      "iterations": "100000",
+      "algorithm": "AES256"
+    },
+    {
+      "name": "Veracrypt",
+      "website": "DenuvOwO.kde",
+      "username": "DenuvOwO",
+      "password": "",
+      "length": "35",
+      "counter": "1",
+      "lowercase": "true",
+      "uppercase": "true",
+      "symbols": "true",
+      "numbers": "true",
+      "iterations": "100000",
+      "algorithm": "AES512"
+    }
+  ]
+};
