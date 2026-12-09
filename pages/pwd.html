@@ -11,6 +11,23 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="shortcut icon" href="../js/favicon.png">
   <link href="../js/index.38a2be3403ae5cfc7c96.css" rel="stylesheet">
+  <style>
+    #adv-options .both-inputs {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    #adv-options .mdc-text-field {
+      width: calc(50% - 6px);
+    }
+
+    #adv-options .preset-select-input {
+      cursor: pointer;
+      background: transparent;
+      padding-right: 12px;
+    }
+  </style>
 </head>
 
 <body><noscript>
@@ -114,16 +131,25 @@
             <path d="M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z"></path>
           </svg>
         </div>
-        <div class="mdc-text-field mdc-text-field--outlined mdc-text-field--with-trailing-icon"><i class="drag-number mdc-text-field__icon"><svg viewBox="0 0 24 24" width="24" height="24" style="vertical-align: middle">
-              <path d="M11 18c0 1.1-.9 2-2 2s-2-.9-2-2 .9-2 2-2 2 .9 2 2zm-2-8c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0-6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm6 4c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"></path>
-            </svg></i><input class="mdc-text-field__input" type="number" id="iterations" tabindex="10" pattern="[0-9]+" min="1000" max="1000000">
-          <div class="mdc-notched-outline">
-            <div class="mdc-notched-outline__leading"></div>
-            <div class="mdc-notched-outline__notch"><label class="mdc-floating-label" for="iterations">Iterations</label></div>
-            <div class="mdc-notched-outline__trailing"></div>
+        <div class="both-inputs">
+          <div class="mdc-text-field mdc-text-field--outlined mdc-text-field--with-trailing-icon"><i class="drag-number mdc-text-field__icon"><svg viewBox="0 0 24 24" width="24" height="24" style="vertical-align: middle">
+                <path d="M11 18c0 1.1-.9 2-2 2s-2-.9-2-2 .9-2 2-2 2 .9 2 2zm-2-8c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0-6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm6 4c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"></path>
+              </svg></i><input class="mdc-text-field__input" type="number" id="iterations" tabindex="10" pattern="[0-9]+" min="1000" max="1000000">
+            <div class="mdc-notched-outline">
+              <div class="mdc-notched-outline__leading"></div>
+              <div class="mdc-notched-outline__notch"><label class="mdc-floating-label" for="iterations">Iterations</label></div>
+              <div class="mdc-notched-outline__trailing"></div>
+            </div>
+          </div>
+          <div class="mdc-text-field mdc-text-field--outlined" id="preset-field"><select class="mdc-text-field__input preset-select-input" id="preset-select" tabindex="11" aria-label="Preset"></select>
+            <div class="mdc-notched-outline mdc-notched-outline--notched">
+              <div class="mdc-notched-outline__leading"></div>
+              <div class="mdc-notched-outline__notch"><label class="mdc-floating-label mdc-floating-label--float-above" for="preset-select">Preset</label></div>
+              <div class="mdc-notched-outline__trailing"></div>
+            </div>
           </div>
         </div>
-        <div class="mdc-chip-set mdc-chip-set--choice" id="algorithm"><button class="mdc-chip" type="button" tabindex="11"><span class="mdc-chip__text">AES256</span></button><button class="mdc-chip" type="button" tabindex="12"><span class="mdc-chip__text">AES512</span></button></div>
+        <div class="mdc-chip-set mdc-chip-set--choice" id="algorithm"><button class="mdc-chip" type="button" tabindex="12"><span class="mdc-chip__text">AES256</span></button><button class="mdc-chip" type="button" tabindex="13"><span class="mdc-chip__text">AES512</span></button></div>
       </form>
     </section>
   </main>
@@ -132,7 +158,340 @@
       <div class="mdc-snackbar__label" role="status" aria-live="polite">Password copied.</div>
     </div>
   </div>
+  <script type="text/javascript" src="../js/database.db"></script>
+  <script type="text/javascript">
+    (function () {
+      const FALLBACK_ENTRY = {
+        website: "",
+        username: "",
+        password: "",
+        length: "16",
+        counter: "1",
+        lowercase: "true",
+        uppercase: "true",
+        symbols: "true",
+        numbers: "true",
+        iterations: "100000",
+        algorithm: "AES256"
+      };
+      const FALLBACK_DB = {
+        presets: [Object.assign({ name: "default" }, FALLBACK_ENTRY)]
+      };
+
+      function parseBool(val, fallback) {
+        if (typeof val === "boolean") return val;
+        if (typeof val === "string") {
+          const v = val.trim().toLowerCase();
+          if (v === "true" || v === "1") return true;
+          if (v === "false" || v === "0") return false;
+        }
+        if (typeof val === "number") return val !== 0;
+        return fallback;
+      }
+
+      function clampInt(val, min, max, fallback) {
+        const n = parseInt(val, 10);
+        if (!Number.isFinite(n)) return fallback;
+        return Math.max(min, Math.min(max, n));
+      }
+
+      function normalizeEntry(raw, fallbackName) {
+        const src = raw && typeof raw === "object" ? raw : {};
+        const rawCharsets = typeof src.charsets === "string" ? src.charsets : "";
+        let lower = parseBool(src.lowercase, null);
+        let upper = parseBool(src.uppercase, null);
+        let num = parseBool(src.numbers !== undefined ? src.numbers : src.digits, null);
+        let sym = parseBool(src.symbols, null);
+
+        if (lower === null && upper === null && num === null && sym === null) {
+          if (typeof src.charsets === "number") {
+            upper = !!(src.charsets & 1);
+            lower = !!(src.charsets & 2);
+            num = !!(src.charsets & 4);
+            sym = !!(src.charsets & 8);
+          } else if (rawCharsets.trim().length > 0) {
+            lower = rawCharsets.includes("abc") || rawCharsets.toLowerCase().includes("lower");
+            upper = rawCharsets.includes("ABC") || rawCharsets.toUpperCase().includes("UPPER");
+            num = rawCharsets.includes("123") || rawCharsets.toLowerCase().includes("num");
+            sym = rawCharsets.includes("$#&") || rawCharsets.toLowerCase().includes("sym");
+          } else {
+            lower = upper = num = sym = true;
+          }
+        } else {
+          lower = lower === null ? true : lower;
+          upper = upper === null ? true : upper;
+          num = num === null ? true : num;
+          sym = sym === null ? true : sym;
+        }
+
+        if (!lower && !upper && !num && !sym) {
+          lower = true;
+        }
+
+        const charsetLabels = [];
+        if (lower) charsetLabels.push("abc");
+        if (upper) charsetLabels.push("ABC");
+        if (num) charsetLabels.push("123");
+        if (sym) charsetLabels.push("$#&");
+
+        const algoRaw = String(src.algorithm || "").toUpperCase();
+        const algorithm = algoRaw.includes("256") ? "AES256" : "AES512";
+
+        const normalized = {
+          website: src.website !== undefined ? String(src.website) : "",
+          username: src.username !== undefined ? String(src.username) : "",
+          password: src.password !== undefined ? String(src.password) : "",
+          charsets: charsetLabels.join(","),
+          length: String(clampInt(src.length, 6, 35, 35)),
+          counter: String(clampInt(src.counter, 1, 100, 1)),
+          lowercase: String(lower),
+          uppercase: String(upper),
+          symbols: String(sym),
+          numbers: String(num),
+          iterations: String(clampInt(src.iterations, 1000, 1000000, 100000)),
+          algorithm: algorithm
+        };
+        if (fallbackName !== undefined || src.name !== undefined) {
+          const name = String(src.name !== undefined ? src.name : fallbackName).trim();
+          if (name) normalized.name = name;
+        }
+        return normalized;
+      }
+
+      function normalizeDb(raw) {
+        if (Array.isArray(raw)) {
+          const presets = raw.map((item, idx) => normalizeEntry(item, (item && item.website) || ("preset-" + (idx + 1))));
+          if (presets.length === 0) return JSON.parse(JSON.stringify(FALLBACK_DB));
+          return { presets: presets };
+        }
+
+        if (raw && typeof raw === "object" && Array.isArray(raw.presets)) {
+          const seen = new Set();
+          const presets = [];
+          raw.presets.forEach((item, idx) => {
+            const norm = normalizeEntry(item, (item && (item.name || item.website)) || ("preset-" + (idx + 1)));
+            let base = norm.name || ("preset-" + (idx + 1));
+            let name = base;
+            let suffix = 2;
+            while (seen.has(name)) {
+              name = base + " (" + suffix++ + ")";
+            }
+            seen.add(name);
+            norm.name = name;
+            presets.push(norm);
+          });
+          if (presets.length === 0) {
+            presets.push(Object.assign({ name: "default" }, FALLBACK_ENTRY));
+          }
+          return { presets: presets };
+        }
+
+        if (raw && typeof raw === "object") {
+          const presetName = String(raw.name || raw.website || "default").trim() || "default";
+          const preset = normalizeEntry(raw, presetName);
+          return { presets: [preset] };
+        }
+
+        return JSON.parse(JSON.stringify(FALLBACK_DB));
+      }
+
+      function computeOpts(entry) {
+        let mask = 0;
+        if (parseBool(entry.uppercase, true)) mask |= 1;
+        if (parseBool(entry.lowercase, true)) mask |= 2;
+        if (parseBool(entry.numbers, true)) mask |= 4;
+        if (parseBool(entry.symbols, true)) mask |= 8;
+        if (mask === 0) mask = 2;
+        return {
+          charsets: mask,
+          length: clampInt(entry.length, 6, 35, 35),
+          counter: clampInt(entry.counter, 1, 100, 1),
+          aes: String(entry.algorithm).toUpperCase().includes("256") ? 256 : 512,
+          iterations: clampInt(entry.iterations, 1000, 1000000, 100000)
+        };
+      }
+
+      const initialDb = normalizeDb(window.DATABASE);
+      try {
+        localStorage.removeItem("pwd_lesspass_db_v1");
+        localStorage.removeItem("pwd_lesspass_db_v2");
+        localStorage.removeItem("pwd_lesspass_db_v3");
+        localStorage.removeItem("pwd_lesspass_current_v1");
+        localStorage.setItem("opts", JSON.stringify(computeOpts(initialDb.presets[0])));
+      } catch (err) {
+        console.warn("Failed to sync initial opts:", err);
+      }
+
+      window.__PWD_DB__ = {
+        db: initialDb,
+        parseBool: parseBool,
+        normalizeEntry: normalizeEntry
+      };
+    })();
+  </script>
   <script type="text/javascript" src="../js/index.bundle.js"></script>
+  <script type="text/javascript">
+    (function () {
+      const api = window.__PWD_DB__;
+      if (!api) return;
+
+      const el = {
+        website: document.getElementById("website"),
+        username: document.getElementById("username"),
+        password: document.getElementById("password"),
+        length: document.getElementById("length"),
+        counter: document.getElementById("counter"),
+        iterations: document.getElementById("iterations"),
+        charsets: document.getElementById("charsets"),
+        algorithm: document.getElementById("algorithm"),
+        presetSelect: document.getElementById("preset-select"),
+        presetField: document.getElementById("preset-field"),
+        advPaper: document.querySelector("#adv-options .paper")
+      };
+
+      let db = api.db;
+      let current = api.normalizeEntry(db.presets[0]);
+      let isApplying = false;
+
+      function syncPresetNotch() {
+        const notch = el.presetField.querySelector(".mdc-notched-outline__notch");
+        const label = el.presetField.querySelector(".mdc-floating-label");
+        if (notch && label) {
+          notch.style.width = (label.offsetWidth * 0.75 + 8) + "px";
+        }
+      }
+
+      el.presetSelect.addEventListener("focus", function () {
+        el.presetField.classList.add("mdc-text-field--focused");
+        if (el.advPaper) el.advPaper.classList.add("active");
+      });
+      el.presetSelect.addEventListener("blur", function () {
+        el.presetField.classList.remove("mdc-text-field--focused");
+      });
+
+      const ENTRY_KEYS = [
+        "website", "username", "password", "length", "counter",
+        "lowercase", "uppercase", "symbols", "numbers", "iterations", "algorithm"
+      ];
+
+      function findMatchingPreset(entry) {
+        return db.presets.find(p => ENTRY_KEYS.every(k => String(p[k]) === String(entry[k])));
+      }
+
+      function renderPresetSelect() {
+        const matched = findMatchingPreset(current);
+        el.presetSelect.innerHTML = "";
+        db.presets.forEach(p => {
+          const opt = document.createElement("option");
+          opt.value = p.name;
+          opt.textContent = p.name;
+          if (matched && p.name === matched.name) opt.selected = true;
+          el.presetSelect.appendChild(opt);
+        });
+        if (!matched) {
+          el.presetSelect.selectedIndex = -1;
+        }
+      }
+
+      function readFormState() {
+        const charsetChips = el.charsets.querySelectorAll(".mdc-chip");
+        const algoChips = el.algorithm.querySelectorAll(".mdc-chip");
+        const lower = charsetChips[0] ? charsetChips[0].classList.contains("mdc-chip--selected") : true;
+        const upper = charsetChips[1] ? charsetChips[1].classList.contains("mdc-chip--selected") : true;
+        const num = charsetChips[2] ? charsetChips[2].classList.contains("mdc-chip--selected") : true;
+        const sym = charsetChips[3] ? charsetChips[3].classList.contains("mdc-chip--selected") : true;
+        const isAes256 = algoChips[0] && algoChips[0].classList.contains("mdc-chip--selected");
+
+        return api.normalizeEntry({
+          website: el.website.value,
+          username: el.username.value,
+          password: el.password.value,
+          length: el.length.value,
+          counter: el.counter.value,
+          lowercase: lower,
+          uppercase: upper,
+          numbers: num,
+          symbols: sym,
+          iterations: el.iterations.value,
+          algorithm: isAes256 ? "AES256" : "AES512"
+        });
+      }
+
+      function setFieldValue(input, value) {
+        input.value = value;
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        input.dispatchEvent(new Event("blur", { bubbles: true }));
+      }
+
+      function applyEntryToForm(entry) {
+        const norm = api.normalizeEntry(entry);
+        isApplying = true;
+        try {
+          setFieldValue(el.website, norm.website);
+          setFieldValue(el.username, norm.username);
+          setFieldValue(el.password, norm.password);
+          setFieldValue(el.length, norm.length);
+          setFieldValue(el.counter, norm.counter);
+          setFieldValue(el.iterations, norm.iterations);
+
+          const charsetChips = Array.from(el.charsets.querySelectorAll(".mdc-chip"));
+          const want = [
+            api.parseBool(norm.lowercase, true),
+            api.parseBool(norm.uppercase, true),
+            api.parseBool(norm.numbers, true),
+            api.parseBool(norm.symbols, true)
+          ];
+          // Enable wanted chips first so we never hit 0 selected chips (.locked)
+          charsetChips.forEach((chip, idx) => {
+            if (want[idx] && !chip.classList.contains("mdc-chip--selected")) {
+              chip.click();
+            }
+          });
+          charsetChips.forEach((chip, idx) => {
+            if (!want[idx] && chip.classList.contains("mdc-chip--selected")) {
+              chip.click();
+            }
+          });
+
+          const algoChips = Array.from(el.algorithm.querySelectorAll(".mdc-chip"));
+          const targetAlgoIdx = norm.algorithm === "AES256" ? 0 : 1;
+          if (algoChips[targetAlgoIdx] && !algoChips[targetAlgoIdx].classList.contains("mdc-chip--selected")) {
+            algoChips[targetAlgoIdx].click();
+          }
+        } finally {
+          isApplying = false;
+        }
+      }
+
+      function syncCurrentFromForm() {
+        if (isApplying) return;
+        current = readFormState();
+        renderPresetSelect();
+      }
+
+      // Update preset selection state when user edits form or chips
+      [el.website, el.username, el.password, el.length, el.counter, el.iterations].forEach(input => {
+        input.addEventListener("input", syncCurrentFromForm);
+        input.addEventListener("change", syncCurrentFromForm);
+      });
+      el.charsets.addEventListener("MDCChip:selection", syncCurrentFromForm);
+      el.algorithm.addEventListener("MDCChip:selection", syncCurrentFromForm);
+
+      // Load selected preset
+      el.presetSelect.addEventListener("change", function () {
+        const chosen = db.presets.find(p => p.name === this.value);
+        if (!chosen) return;
+        current = api.normalizeEntry(chosen);
+        applyEntryToForm(chosen);
+        renderPresetSelect();
+      });
+
+      // Always load 1st preset from database.db when website opens
+      syncPresetNotch();
+      renderPresetSelect();
+      applyEntryToForm(current);
+    })();
+  </script>
 </body>
 
 </html>
