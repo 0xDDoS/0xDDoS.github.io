@@ -78,7 +78,7 @@
 [x] :- [  96] The Billion-Luck Player
 [x] :- [  94] The Academy's Sashimi Sword Master
 [x] :- [ 116] Steel-Eating Player 
-[x] :- [ 100] Genius Archer's Livestreaming
+[x] :- [ 119] Genius Archer's Livestreaming
 [x] :- [ ]
 
 [x] :- [ 108] The Reincarnation of the Forbidden Archmage
