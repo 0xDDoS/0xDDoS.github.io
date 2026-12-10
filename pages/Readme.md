@@ -32,6 +32,8 @@
 [x] :- [  21] Got a Room?
 [x] :- [  22] Engineering Beauties
 [x] :- [  04] Your Mom Is the Best
+[x] :- [  12] Don't Tell Mom!
+[x] :- [  ]
 
 [x] :- [  37] I Ended Up in the World of Murim
 [x] :- [  30] Locked Up
