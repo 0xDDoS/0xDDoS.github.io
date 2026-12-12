@@ -79,7 +79,7 @@
 [x] :- [  94] The Academy's Sashimi Sword Master
 [x] :- [ 116] Steel-Eating Player 
 [x] :- [ 119] Genius Archer's Livestreaming
-[x] :- [ ]
+[x] :- [  71] After Rebirth, I Used Mirror Reversal For Vengeance
 
 [x] :- [ 108] The Reincarnation of the Forbidden Archmage
 [x] :- [ 176] Archane Sniper
